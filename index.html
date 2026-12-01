@@ -1,321 +1,562 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ Thống Tư Duy & Quản Lý Tài Chính 12 Tab</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Arial, sans-serif; }
-        body { background-color: #f4f7f6; padding: 10px; color: #333; }
-        
-        /* Thanh menu chuyển đổi linh hoạt giữa các tệp HTML trong Repo */
-        .repo-nav {
-            max-width: 900px;
-            margin: 0 auto 10px auto;
-            background: #1a252f;
-            padding: 10px 15px;
-            border-radius: 8px;
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-            align-items: center;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
-        }
-        .repo-nav span {
-            color: #bdc3c7;
-            font-size: 13px;
-            font-weight: bold;
-        }
-        .repo-select {
-            flex: 1;
-            min-width: 250px;
-            padding: 8px 12px;
-            background: #2c3e50;
-            color: #fff;
-            border: 1px solid #415b76;
-            border-radius: 5px;
-            font-size: 14px;
-            font-weight: bold;
-            cursor: pointer;
-            outline: none;
-        }
-        .repo-select option {
-            background: #2c3e50;
-            color: #fff;
-            padding: 5px;
-        }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tìm kiếm & Nghe đọc - Cach_quan_ly_fi_nan_ce</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card: #161b22;
+      --border: #30363d;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --accent: #58a6ff;
+      --green: #238636;
+      --green-hover: #2ea043;
+      --highlight: #f2cc60;
+      --highlight-bg: rgba(242, 204, 96, 0.25);
+      --reading-bg: rgba(88, 166, 255, 0.22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 14px;
+    }
+    header h1 {
+      margin: 0 0 4px;
+      font-size: 1.35rem;
+      color: var(--accent);
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .edge-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 8px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.88rem;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-edge {
+      background: #0078d4;
+      border-color: #0078d4;
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-edge:hover { background: #106ebe; color: #fff; }
+    .btn-primary {
+      background: var(--green);
+      border-color: rgba(240, 246, 252, 0.1);
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-primary:hover { background: var(--green-hover); color: #fff; }
 
-        .container { max-width: 900px; margin: 0 auto; background: #fff; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow: hidden; }
-        .header { background: #2c3e50; color: white; padding: 15px; text-align: center; }
-        .tabs { display: flex; overflow-x: auto; background: #ecf0f1; border-bottom: 2px solid #bdc3c7; white-space: nowrap; }
-        .tab-btn { padding: 12px 16px; border: none; background: inherit; cursor: pointer; font-size: 13px; font-weight: bold; color: #555; flex-shrink: 0; }
-        .tab-btn.active { background: #fff; color: #2980b9; border-bottom: 3px solid #2980b9; }
-        .tab-content { display: none; padding: 20px; }
-        .tab-content.active { display: block; }
-        .form-group { margin-bottom: 12px; }
-        label { display: block; margin-bottom: 4px; font-weight: 600; font-size: 14px; }
-        input { width: 100%; padding: 8px 10px; border: 1px solid #ccc; border-radius: 5px; font-size: 15px; }
-        button.btn-calc { background: #27ae60; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; font-size: 15px; font-weight: bold; width: 100%; margin-top: 10px; }
-        .result-box { background: #eef9f1; border-left: 4px solid #27ae60; padding: 12px; margin-top: 15px; font-weight: 600; line-height: 1.6; white-space: pre-line; }
-        .info-card { background: #f8f9fa; border-left: 4px solid #2980b9; padding: 15px; margin-bottom: 15px; border-radius: 4px; line-height: 1.6; }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-        @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-    </style>
+    .guide-box {
+      display: none;
+      background: rgba(0, 120, 212, 0.12);
+      border: 1px solid #0078d4;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.88rem;
+    }
+    .guide-box.show { display: block; }
+
+    .search-box {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--bg);
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 220px;
+      padding: 11px 14px;
+      font-size: 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      outline: none;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .options {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .options label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .tts-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+    select {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      max-width: 240px;
+    }
+    .status {
+      font-size: 0.86rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .file-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .file-badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .file-badge:hover, .file-badge.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .result-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      gap: 8px;
+    }
+    .result-title {
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      word-break: break-word;
+    }
+    .result-title:hover { text-decoration: underline; }
+    .match-count {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .snippet {
+      font-size: 0.96rem;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border-bottom: 1px dashed #262c34;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: pointer;
+    }
+    .snippet.reading {
+      background: var(--reading-bg);
+      border-left: 3px solid var(--accent);
+    }
+    .snippet:last-child { border-bottom: none; }
+    .line-num {
+      color: var(--muted);
+      font-size: 0.8rem;
+      margin-right: 8px;
+      user-select: none;
+    }
+    mark {
+      background: var(--highlight-bg);
+      color: var(--highlight);
+      padding: 0 2px;
+      border-radius: 3px;
+      font-weight: 600;
+    }
+  </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Tra cứu & Nghe đọc: Cach_quan_ly_fi_nan_ce</h1>
+        <p>Kho của <strong>namnguyen7133-png</strong> — Tìm ký tự/từ khóa nhanh và đọc bằng Edge.</p>
+      </div>
+      <div class="edge-actions">
+        <button class="btn btn-edge" id="openEdgePcBtn" type="button">💻 Mở Edge (Máy tính)</button>
+        <button class="btn btn-edge" id="openEdgeMobileBtn" type="button">📱 Voice Aloud Edge (Điện thoại)</button>
+      </div>
+    </header>
 
-<!-- Thanh điều hướng chọn nhanh toàn bộ các tệp HTML trong Repo GitHub -->
-<div class="repo-nav">
-    <span>📂 Chọn hệ thống / Tệp HTML trong Repo:</span>
-    <select id="repoFileSelect" class="repo-select" onchange="navigateToPage(this.value)">
-        <option value="" disabled selected>-- Chọn tệp HTML để mở --</option>
-        <option value="index.html">🧠 12 Tab Tư Duy (Trang chủ)</option>
-        <option value="taichinhtoancau.html">🌍 Tài Chính Toàn Cầu</option>
-        <option value="TCDN QUANG TRUNG SO DO TU DUY.html">📊 TCDN Quang Trung - Sơ Đồ Tư Duy</option>
-        <option value="TCDN QUANG TRUNG 34 RA QUYET DINH DOI....html">⚖️ TCDN Quang Trung - 34 Ra Quyết Định</option>
-        <option value="TCDN QUANG TRUNG 56 PHAN 34.html">📑 TCDN Quang Trung - 56 Phần 34</option>
-        <option value="TCDN QUANG TRUNG 78.html">📑 TCDN Quang Trung - Phần 78</option>
-        <option value="TCDN QUANG TRUNG c1 TONG QUAN.html">📖 TCDN Quang Trung - C1 Tổng Quan</option>
-        <option value="TCDN QUANG TRUNG c2 CHUA BTTT P1.html">📝 TCDN Quang Trung - C2 BTTT P1</option>
-        <option value="TCDN QUANG TRUNG c2 CHUA BTTT P2.html">📝 TCDN Quang Trung - C2 BTTT P2</option>
-        <option value="TCDN QUANG TRUNG c2 CHUA BTTT P3.html">📝 TCDN Quang Trung - C2 BTTT P3</option>
-        <option value="TCDN QUANG TRUNG c2 CHUA BTTT P4.html">📝 TCDN Quang Trung - C2 BTTT P4</option>
-        <option value="TCDN QUANG TRUNG c2 DTDHP1.html">📝 TCDN Quang Trung - C2 DTDHP1</option>
-        <option value="TCDN QUANG TRUNG c2 P1.html">📝 TCDN Quang Trung - C2 P1</option>
-        <option value="TCDN QUANG TRUNG c2 P2.html">📝 TCDN Quang Trung - C2 P2</option>
-        <option value="TCDN QUANG TRUNG c2 P3.html">📝 TCDN Quang Trung - C2 P3</option>
-        <option value="TCDN QUANG TRUNG c2 P4.html">📝 TCDN Quang Trung - C2 P4</option>
-        <option value="TCDN QUANG TRUNG c2 UD EXCEL P1.html">📈 TCDN Quang Trung - C2 UD Excel P1</option>
-    </select>
-</div>
-
-<div class="container">
-    <div class="header">
-        <h2>Quản Lý & Tư Duy Tài Chính Chuyên Sâu</h2>
+    <div class="guide-box" id="guideBox">
+      <strong>Hướng dẫn bật Đọc to (Voice Aloud) trên Edge:</strong><br/>
+      • <strong>Máy tính:</strong> Nhấn <code>Ctrl + Shift + U</code> hoặc bấm biểu tượng chữ <b>A</b> có sóng âm ở thanh địa chỉ.<br/>
+      • <strong>Điện thoại:</strong> Link đã được sao chép & thử mở bằng Microsoft Edge; bấm <b>Menu (☰ / ...)</b> ở thanh dưới → chọn <b>Đọc to (Read aloud)</b>.
     </div>
 
-    <!-- Thanh chuyển 12 Tab -->
-    <div class="tabs">
-        <button class="tab-btn active" onclick="openTab(event, 't1')">1. Tài Chính Tổng Quát</button>
-        <button class="tab-btn" onclick="openTab(event, 't2')">2. Tiêu Sản & Tài Sản</button>
-        <button class="tab-btn" onclick="openTab(event, 't3')">3. Lạm Phát & Trượt Giá</button>
-        <button class="tab-btn" onclick="openTab(event, 't4')">4. 3 Quỹ Bảo Vệ</button>
-        <button class="tab-btn" onclick="openTab(event, 't5')">5. Phân Bổ 65-20-15</button>
-        <button class="tab-btn" onclick="openTab(event, 't6')">6. Chi Phí Cơ Hội</button>
-        <button class="tab-btn" onclick="openTab(event, 't7')">7. Tâm Lý Mạng XH</button>
-        <button class="tab-btn" onclick="openTab(event, 't8')">8. Phát Triển Bản Thân</button>
-        <button class="tab-btn" onclick="openTab(event, 't9')">9. Mua Hay Thuê Nhà</button>
-        <button class="tab-btn" onclick="openTab(event, 't10')">10. 3 Câu Hỏi Thụ Động</button>
-        <button class="tab-btn" onclick="openTab(event, 't11')">11. Nguyên Tắc Đầu Tư</button>
-        <button class="tab-btn" onclick="openTab(event, 't12')">12. Thời Gian & Tích Lũy</button>
+    <div class="tts-bar">
+      <button class="btn btn-primary" id="playBtn" type="button">▶ Đọc nội dung</button>
+      <button class="btn" id="pauseBtn" type="button">⏸ Tạm dừng</button>
+      <button class="btn" id="stopBtn" type="button">⏹ Dừng</button>
+      <select id="voiceSelect"></select>
+      <select id="rateSelect">
+        <option value="0.85">0.85x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.15">1.15x</option>
+        <option value="1.3">1.3x</option>
+      </select>
     </div>
 
-    <!-- TAB 1: Thu nhập, Tài sản, Nợ, Giá trị ròng -->
-    <div id="t1" class="tab-content active">
-        <h3>1. Quản Lý Thu Nhập - Tài Sản - Nợ</h3>
-        <h4 style="margin:10px 0 5px 0;">Thu nhập (10 nguồn):</h4>
-        <div class="grid-2">
-            <div class="form-group"><label>Lương chính:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Làm thêm:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Cho thuê nhà:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Lãi đầu tư:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Nguồn khác 1:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Nguồn khác 2:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Nguồn khác 3:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Nguồn khác 4:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Nguồn khác 5:</label><input type="number" class="inc-in" value="0"></div>
-            <div class="form-group"><label>Nguồn khác 6:</label><input type="number" class="inc-in" value="0"></div>
-        </div>
-
-        <h4 style="margin:10px 0 5px 0;">Tài sản & Nợ:</h4>
-        <div class="grid-2">
-            <div class="form-group"><label>Tiền tiết kiệm, vàng:</label><input type="number" id="asset1" value="0"></div>
-            <div class="form-group"><label>Nhà đất, vốn góp:</label><input type="number" id="asset2" value="0"></div>
-            <div class="form-group"><label style="color:red;">Nợ ngân hàng, tín dụng:</label><input type="number" id="debt1" value="0"></div>
-            <div class="form-group"><label style="color:red;">Nợ trả góp, khác:</label><input type="number" id="debt2" value="0"></div>
-        </div>
-        <button class="btn-calc" onclick="calcT1()">Tính Giá Trị Ròng</button>
-        <div class="result-box" id="res1">Kết quả sẽ hiển thị ở đây...</div>
+    <div class="search-box">
+      <div class="input-row">
+        <input type="text" id="searchInput" placeholder="Nhập từ khóa hoặc ký tự cần tìm..." autocomplete="off" />
+        <button class="btn" id="clearBtn" type="button">Xóa</button>
+      </div>
+      <div class="options">
+        <label><input type="checkbox" id="ignoreAccents" checked /> Tìm không phân biệt dấu tiếng Việt</label>
+        <label><input type="checkbox" id="caseSensitive" /> Phân biệt chữ HOA / thường</label>
+      </div>
     </div>
 
-    <!-- TAB 2: Tiêu sản vs Tài sản -->
-    <div id="t2" class="tab-content">
-        <h3>2. Phân Biệt Tiêu Sản & Tài Sản</h3>
-        <div class="form-group"><label>Chi phí nuôi tiêu sản/tháng (Sửa xe, khấu hao...):</label><input type="number" id="t2_ts" value="5000000"></div>
-        <div class="form-group"><label>Dòng tiền tài sản thu về/tháng (Đầu tư, cho thuê...):</label><input type="number" id="t2_tt" value="12000000"></div>
-        <button class="btn-calc" onclick="calcT2()">Tính Chênh Lệch Dòng Tiền</button>
-        <div class="result-box" id="res2">...</div>
-    </div>
+    <div class="status" id="status">Đang tải danh sách tệp từ GitHub...</div>
+    <div class="file-list" id="fileList"></div>
+    <div id="results"></div>
+  </div>
 
-    <!-- TAB 3: Lạm phát -->
-    <div id="t3" class="tab-content">
-        <h3>3. Lạm Phát & Lỗ Thầm Lặng</h3>
-        <div class="form-group"><label>Giá trị gốc (Ví dụ: Giá tô phở / đất vàng 30 năm trước):</label><input type="number" id="t3_goc" value="2000"></div>
-        <div class="form-group"><label>Giá trị hiện tại:</label><input type="number" id="t3_ht" value="50000"></div>
-        <button class="btn-calc" onclick="calcT3()">Tính Mức Trượt Giá</button>
-        <div class="result-box" id="res3">...</div>
-    </div>
+  <script>
+    const OWNER = "namnguyen7133-png";
+    const REPO = "Cach_quan_ly_fi_nan_ce";
+    const BRANCH = "main";
+    const IGNORE_FILES = new Set(["index.html", "README.md", ".gitignore"]);
 
-    <!-- TAB 4: 3 Quỹ bảo vệ -->
-    <div id="t4" class="tab-content">
-        <h3>4. 3 Quỹ Bảo Vệ Tài Chính</h3>
-        <div class="form-group"><label>Chi tiêu thiết yếu 1 tháng của gia đình (VNĐ):</label><input type="number" id="t4_ct" value="15000000"></div>
-        <button class="btn-calc" onclick="calcT4()">Tính Định Mức 3 Quỹ</button>
-        <div class="result-box" id="res4">...</div>
-    </div>
+    const searchInput = document.getElementById("searchInput");
+    const ignoreAccentsEl = document.getElementById("ignoreAccents");
+    const caseSensitiveEl = document.getElementById("caseSensitive");
+    const statusEl = document.getElementById("status");
+    const fileListEl = document.getElementById("fileList");
+    const resultsEl = document.getElementById("results");
+    const clearBtn = document.getElementById("clearBtn");
+    const guideBox = document.getElementById("guideBox");
 
-    <!-- TAB 5: 65% - 20% - 15% -->
-    <div id="t5" class="tab-content">
-        <h3>5. Phân Bổ Thu Nhập Sau Thuế (65% - 20% - 15%)</h3>
-        <div class="form-group"><label>Thu nhập sau thuế hàng tháng (VNĐ):</label><input type="number" id="t5_tn" value="20000000"></div>
-        <button class="btn-calc" onclick="calcT5()">Phân Bổ Quỹ</button>
-        <div class="result-box" id="res5">...</div>
-    </div>
+    const openEdgePcBtn = document.getElementById("openEdgePcBtn");
+    const openEdgeMobileBtn = document.getElementById("openEdgeMobileBtn");
+    const playBtn = document.getElementById("playBtn");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const voiceSelect = document.getElementById("voiceSelect");
+    const rateSelect = document.getElementById("rateSelect");
 
-    <!-- TAB 6: Chi phí cơ hội -->
-    <div id="t6" class="tab-content">
-        <h3>6. Tính Toán Chi Phí Cơ Hội</h3>
-        <div class="form-group"><label>Số tiền hiện có (VNĐ):</label><input type="number" id="t6_co" value="100000000"></div>
-        <div class="form-group"><label>Giá trị mục tiêu (Nhà, xe, đồ hiệu...):</label><input type="number" id="t6_mt" value="500000000"></div>
-        <button class="btn-calc" onclick="calcT6()">Tính Khả Năng Đáp Ứng</button>
-        <div class="result-box" id="res6">...</div>
-    </div>
+    openEdgePcBtn.onclick = () => {
+      guideBox.classList.add("show");
+      window.location.href = "microsoft-edge:" + window.location.href;
+    };
 
-    <!-- TAB 7: Tâm lý mạng -->
-    <div id="t7" class="tab-content">
-        <h3>7. Tâm Lý Mạng Xã Hội (Sân Khấu & Hậu Trường)</h3>
-        <div class="info-card">
-            • Nhìn bạn bè khoe xe sang, du lịch... Đằng sau thường là gánh nặng nợ trả góp.<br>
-            • Mạng xã hội chỉ là "sân khấu" được biên tập, không phải "hậu trường" tài chính.<br>
-            • Hãy tập trung vào giá trị thực và tài sản ròng thay vì vỏ bọc ảo.
-        </div>
-    </div>
+    openEdgeMobileBtn.onclick = async () => {
+      const url = window.location.href;
+      try { await navigator.clipboard.writeText(url); } catch (_) {}
+      guideBox.classList.add("show");
+      if (/Android/i.test(navigator.userAgent)) {
+        window.location.href = "intent://" + url.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.microsoft.emmx;end";
+      } else {
+        window.location.href = "microsoft-edge:" + url;
+      }
+    };
 
-    <!-- TAB 8: Phát triển bản thân -->
-    <div id="t8" class="tab-content">
-        <h3>8. Phát Triển Bản Thân & Tăng Thu Nhập</h3>
-        <div class="info-card">
-            1. Tìm cách kiếm lãi từ chính kỹ năng chuyên môn của bạn.<br>
-            2. Đầu tư vào tri thức, sức khỏe, nâng cao giá trị tay nghề.<br>
-            3. Tìm công việc tốt hơn, phát triển sự nghiệp bền vững.<br>
-            <b>Tài sản lớn nhất là khả năng tạo ra dòng tiền của chính bạn.</b>
-        </div>
-    </div>
+    let docs = [];
+    let selectedFile = null;
+    let voices = [];
+    let isReading = false;
+    let currentLineIdx = 0;
 
-    <!-- TAB 9: Mua hay thuê nhà -->
-    <div id="t9" class="tab-content">
-        <h3>9. An Cư Lạc Nghiệp: Mua Hay Thuê Nhà?</h3>
-        <div class="form-group"><label>Tiền thuê nhà hàng tháng:</label><input type="number" id="t9_thue" value="7000000"></div>
-        <div class="form-group"><label>Lãi suất vay mua nhà/năm (%):</label><input type="number" id="t9_ls" value="10"></div>
-        <button class="btn-calc" onclick="calcT9()">Phân Tích Dòng Tiền</button>
-        <div class="result-box" id="res9">...</div>
-    </div>
+    function loadVoices() {
+      voices = speechSynthesis.getVoices();
+      voiceSelect.innerHTML = "";
+      const viVoices = voices.filter(v => v.lang.toLowerCase().includes("vi"));
+      const list = viVoices.length ? viVoices : voices;
+      list.forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v.name;
+        opt.textContent = `${v.name} (${v.lang})`;
+        if (v.name.includes("HoaiMy") || v.name.includes("NamMinh")) opt.selected = true;
+        voiceSelect.appendChild(opt);
+      });
+    }
+    loadVoices();
+    if (typeof speechSynthesis !== "undefined") speechSynthesis.onvoiceschanged = loadVoices;
 
-    <!-- TAB 10: 3 Câu hỏi thụ động -->
-    <div id="t10" class="tab-content">
-        <h3>10. 3 Câu Hỏi Tránh Bẫy Thu Nhập Thụ Động</h3>
-        <div class="info-card">
-            Trước khi tham gia bất kỳ mô hình nào, hãy tự hỏi:<br><br>
-            1. Cần bỏ ra bao nhiêu vốn ban đầu?<br>
-            2. Đánh đổi thời gian và công sức quản lý ra sao?<br>
-            3. Rủi ro mất vốn thế nào?<br><br>
-            <b>Không có lợi nhuận cao nào đi kèm với rủi ro bằng không.</b>
-        </div>
-    </div>
-
-    <!-- TAB 11: Nguyên tắc đầu tư -->
-    <div id="t11" class="tab-content">
-        <h3>11. Nguyên Tắc Đầu Tư An Toàn</h3>
-        <div class="info-card">
-            • <b>Các kênh:</b> Chứng khoán, Vàng, BĐS, Góp vốn...<br>
-            • <b>Nguyên tắc:</b> Đầu tư đơn giản, dài hạn, đa dạng hóa.<br>
-            • <b>Tâm lý:</b> Không hoảng loạn, chỉ đầu tư số tiền nhàn rỗi.<br>
-            • <b>Điều kiện:</b> Phải có Quỹ khẩn cấp và trả xong nợ lãi cao trước khi đầu tư.
-        </div>
-    </div>
-
-    <!-- TAB 12: Thời gian & Tích lũy -->
-    <div id="t12" class="tab-content">
-        <h3>12. Sức Mạnh Của Thời Gian & Tích Lũy</h3>
-        <div class="info-card">
-            • Tích lũy mỗi ngày một ít, dù số tiền nhỏ đến đâu.<br>
-            • Lãi suất kép kết hợp với thời gian sẽ tạo nên tài sản lớn.<br>
-            • Kiên nhẫn là chìa khóa vàng của tự do tài chính.
-        </div>
-    </div>
-</div>
-
-<script>
-    function openTab(evt, tabId) {
-        let contents = document.getElementsByClassName("tab-content");
-        for (let c of contents) c.classList.remove("active");
-        let btns = document.getElementsByClassName("tab-btn");
-        let activeTabBtn = document.querySelector('.tab-btn.active');
-        if (activeTabBtn) activeTabBtn.classList.remove("active");
-        
-        document.getElementById(tabId).classList.add("active");
-        evt.currentTarget.classList.add("active");
+    function removeAccents(str) {
+      return str.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
     }
 
-    function navigateToPage(filename) {
-        if (filename) {
-            window.location.href = filename;
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function highlightText(line, query, ignoreAccents, caseSensitive) {
+      if (!query) return escapeHtml(line);
+      const normLine = ignoreAccents ? removeAccents(line) : line;
+      const normQuery = ignoreAccents ? removeAccents(query) : query;
+      const haystack = caseSensitive ? normLine : normLine.toLowerCase();
+      const needle = caseSensitive ? normQuery : normQuery.toLowerCase();
+      if (!needle) return escapeHtml(line);
+
+      let result = "", i = 0;
+      while (i < line.length) {
+        const idx = haystack.indexOf(needle, i);
+        if (idx === -1) {
+          result += escapeHtml(line.slice(i));
+          break;
         }
+        result += escapeHtml(line.slice(i, idx));
+        result += `<mark>${escapeHtml(line.slice(idx, idx + needle.length))}</mark>`;
+        i = idx + needle.length;
+      }
+      return result;
     }
 
-    const fmt = v => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(v);
+    async function loadRepoFiles() {
+      try {
+        const apiUrl = `https://api.github.com/repos/${OWNER}/${REPO}/git/trees/${BRANCH}?recursive=1`;
+        const res = await fetch(apiUrl);
+        if (!res.ok) throw new Error("Không thể tải cây thư mục từ GitHub API.");
+        const data = await res.json();
 
-    function calcT1() {
-        let incs = document.querySelectorAll('.inc-in');
-        let sumInc = 0;
-        incs.forEach(i => sumInc += parseFloat(i.value || 0));
-        let a1 = parseFloat(document.getElementById('asset1').value || 0);
-        let a2 = parseFloat(document.getElementById('asset2').value || 0);
-        let d1 = parseFloat(document.getElementById('debt1').value || 0);
-        let d2 = parseFloat(document.getElementById('debt2').value || 0);
-        let totalAsset = a1 + a2, totalDebt = d1 + d2;
-        let netWorth = totalAsset - totalDebt;
-        document.getElementById('res1').innerText = 
-            `Tổng thu nhập: ${fmt(sumInc)}\nTổng tài sản: ${fmt(totalAsset)} | Tổng nợ: ${fmt(totalDebt)}\n==> GIÁ TRỊ RÒNG: ${fmt(netWorth)}\n(Thước đo thật về sức mạnh tài chính thực tế).`;
+        const files = (data.tree || []).filter(
+          item => item.type === "blob" && !IGNORE_FILES.has(item.path)
+        );
+
+        statusEl.textContent = `Đang tải ${files.length} tệp...`;
+
+        docs = await Promise.all(
+          files.map(async f => {
+            const encoded = encodeURIComponent(f.path).replace(/%2F/g, "/");
+            const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${BRANCH}/${encoded}`;
+            const htmlUrl = `https://github.com/${OWNER}/${REPO}/blob/${BRANCH}/${encoded}`;
+            const textRes = await fetch(rawUrl);
+            const text = textRes.ok ? await textRes.text() : "";
+            return { name: f.path, htmlUrl, lines: text.split(/\r?\n/) };
+          })
+        );
+
+        if (docs.length > 0) selectedFile = docs[0].name;
+        statusEl.textContent = `Đã tải xong ${docs.length} tệp. Nhập ký tự/từ khóa để tìm kiếm.`;
+        renderFileBadges();
+        renderResults();
+      } catch (err) {
+        statusEl.textContent = "Lỗi: " + err.message;
+      }
     }
 
-    function calcT2() {
-        let ts = parseFloat(document.getElementById('t2_ts').value || 0);
-        let tt = parseFloat(document.getElementById('t2_tt').value || 0);
-        document.getElementById('res2').innerText = `Tài sản ra tiền: +${fmt(tt)}\nChi phí tiêu sản: -${fmt(ts)}\nChênh lệch ròng/tháng: ${fmt(tt - ts)}`;
+    function renderFileBadges() {
+      fileListEl.innerHTML = "";
+      const allBtn = document.createElement("span");
+      allBtn.className = "file-badge" + (selectedFile === null ? " active" : "");
+      allBtn.textContent = `Tất cả (${docs.length})`;
+      allBtn.onclick = () => { selectedFile = null; renderFileBadges(); renderResults(); };
+      fileListEl.appendChild(allBtn);
+
+      docs.forEach(doc => {
+        const badge = document.createElement("span");
+        badge.className = "file-badge" + (selectedFile === doc.name ? " active" : "");
+        badge.textContent = doc.name;
+        badge.onclick = () => {
+          stopReading();
+          selectedFile = selectedFile === doc.name ? null : doc.name;
+          renderFileBadges();
+          renderResults();
+        };
+        fileListEl.appendChild(badge);
+      });
     }
 
-    function calcT3() {
-        let goc = parseFloat(document.getElementById('t3_goc').value || 1);
-        let ht = parseFloat(document.getElementById('t3_ht').value || 1);
-        let pct = ((ht - goc) / goc) * 100;
-        document.getElementById('res3').innerText = `Mức trượt giá: ${pct.toFixed(1)}%\nTiền mặt không đầu tư sẽ bị hao mòn sức mua theo thời gian.`;
+    function renderResults() {
+      const rawQuery = searchInput.value.trim();
+      const ignoreAccents = ignoreAccentsEl.checked;
+      const caseSensitive = caseSensitiveEl.checked;
+      const targetDocs = selectedFile ? docs.filter(d => d.name === selectedFile) : docs;
+
+      if (!rawQuery) {
+        if (selectedFile && targetDocs.length) {
+          const doc = targetDocs[0];
+          resultsEl.innerHTML = `
+            <div class="result-card">
+              <div class="result-header">
+                <a class="result-title" href="${doc.htmlUrl}" target="_blank">${escapeHtml(doc.name)}</a>
+                <span class="match-count">${doc.lines.length} dòng</span>
+              </div>
+              ${doc.lines.map((line, idx) =>
+                `<div class="snippet"><span class="line-num">${idx + 1}</span>${escapeHtml(line)}</div>`
+              ).join("")}
+            </div>`;
+          bindReadClicks();
+        } else {
+          resultsEl.innerHTML = "";
+        }
+        return;
+      }
+
+      let normQuery = ignoreAccents ? removeAccents(rawQuery) : rawQuery;
+      if (!caseSensitive) normQuery = normQuery.toLowerCase();
+
+      let totalMatches = 0, matchedFiles = 0, html = "";
+
+      targetDocs.forEach(doc => {
+        const matchedLines = [];
+        doc.lines.forEach((line, idx) => {
+          if (!line.trim()) return;
+          let normLine = ignoreAccents ? removeAccents(line) : line;
+          if (!caseSensitive) normLine = normLine.toLowerCase();
+          if (normLine.includes(normQuery)) {
+            matchedLines.push({ lineNum: idx + 1, text: line });
+          }
+        });
+
+        if (matchedLines.length > 0) {
+          matchedFiles++;
+          totalMatches += matchedLines.length;
+          html += `
+            <div class="result-card">
+              <div class="result-header">
+                <a class="result-title" href="${doc.htmlUrl}" target="_blank">${escapeHtml(doc.name)}</a>
+                <span class="match-count">${matchedLines.length} dòng khớp</span>
+              </div>
+              ${matchedLines.map(m =>
+                `<div class="snippet"><span class="line-num">#${m.lineNum}</span>${highlightText(m.text, rawQuery, ignoreAccents, caseSensitive)}</div>`
+              ).join("")}
+            </div>`;
+        }
+      });
+
+      statusEl.textContent = `Tìm thấy ${totalMatches} dòng khớp trong ${matchedFiles} tệp cho "${rawQuery}".`;
+      resultsEl.innerHTML = html || `<p style="color: var(--muted);">Không tìm thấy kết quả nào phù hợp.</p>`;
+      bindReadClicks();
     }
 
-    function calcT4() {
-        let ct = parseFloat(document.getElementById('t4_ct').value || 0);
-        document.getElementById('res4').innerText = 
-            `1. Quỹ An tâm (1 tháng): ${fmt(ct)}\n2. Trả nợ tối thiểu tránh phạt: ${fmt(ct * 0.3)}/tháng\n3. Quỹ Khẩn cấp (3-6 tháng): ${fmt(ct * 3)} đến ${fmt(ct * 6)}`;
+    function bindReadClicks() {
+      document.querySelectorAll(".snippet").forEach((el, idx) => {
+        el.onclick = () => startReadingFrom(idx);
+      });
     }
 
-    function calcT5() {
-        let tn = parseFloat(document.getElementById('t5_tn').value || 0);
-        document.getElementById('res5').innerText = 
-            `• 65% Chi thiết yếu, con cái, nhà cửa: ${fmt(tn * 0.65)}\n• 20% Hưởng thụ (cà phê, giải trí): ${fmt(tn * 0.20)}\n• 15% Tự do tài chính, đầu tư, trả nợ: ${fmt(tn * 0.15)}`;
+    function stopReading() {
+      isReading = false;
+      speechSynthesis.cancel();
+      document.querySelectorAll(".snippet.reading").forEach(el => el.classList.remove("reading"));
     }
 
-    function calcT6() {
-        let co = parseFloat(document.getElementById('t6_co').value || 0);
-        let mt = parseFloat(document.getElementById('t6_mt').value || 1);
-        document.getElementById('res6').innerText = `Đáp ứng được: ${((co / mt) * 100).toFixed(1)}% giá trị mục tiêu.`;
+    function startReadingFrom(startIndex = 0) {
+      const snippets = Array.from(document.querySelectorAll(".snippet"));
+      if (!snippets.length) return;
+      stopReading();
+      isReading = true;
+      currentLineIdx = startIndex;
+
+      function next() {
+        if (!isReading || currentLineIdx >= snippets.length) {
+          stopReading();
+          return;
+        }
+        document.querySelectorAll(".snippet.reading").forEach(el => el.classList.remove("reading"));
+        const el = snippets[currentLineIdx];
+        el.classList.add("reading");
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+
+        const cleanText = el.textContent.replace(/^#?\d+\s*/, "").replace(/[#*`]+/g, " ").trim();
+        if (!cleanText) { currentLineIdx++; next(); return; }
+
+        const u = new SpeechSynthesisUtterance(cleanText);
+        const chosen = voices.find(v => v.name === voiceSelect.value);
+        if (chosen) u.voice = chosen;
+        u.lang = "vi-VN";
+        u.rate = parseFloat(rateSelect.value) || 1;
+        u.onend = () => { if (isReading) { currentLineIdx++; next(); } };
+        u.onerror = () => { if (isReading) { currentLineIdx++; next(); } };
+        speechSynthesis.speak(u);
+      }
+      next();
     }
 
-    function calcT9() {
-        let thue = parseFloat(document.getElementById('t9_thue').value || 0);
-        let ls = parseFloat(document.getElementById('t9_ls').value || 0);
-        document.getElementById('res9').innerText = `Tiền thuê 1 năm: ${fmt(thue * 12)}\nVay mua nhà với lãi ${ls}%/năm cần đảm bảo không vượt quá sức chi trả dòng tiền hàng tháng.`;
-    }
-</script>
+    playBtn.onclick = () => startReadingFrom(0);
+    pauseBtn.onclick = () => {
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      else if (speechSynthesis.speaking) speechSynthesis.pause();
+    };
+    stopBtn.onclick = stopReading;
 
+    searchInput.addEventListener("input", () => { stopReading(); renderResults(); });
+    ignoreAccentsEl.addEventListener("change", renderResults);
+    caseSensitiveEl.addEventListener("change", renderResults);
+    clearBtn.addEventListener("click", () => {
+      stopReading();
+      searchInput.value = "";
+      searchInput.focus();
+      renderResults();
+    });
+
+    loadRepoFiles();
+  </script>
 </body>
 </html>
